@@ -2,6 +2,40 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Ispvu.Desktop.App"
              RequestedThemeVariant="Dark">
+  <TrayIcon.Icons>
+    <TrayIcons>
+      <TrayIcon Icon="/Assets/ispvu.ico"
+                ToolTipText="ISPvu — monitoring your connection"
+                IsVisible="True"
+                Clicked="TrayIcon_Clicked">
+        <TrayIcon.Menu>
+          <NativeMenu>
+            <NativeMenuItem Header="Open ISPvu dashboard" Click="OpenDashboard_Click" />
+            <NativeMenuItem Header="Run speed test now" Click="RunSpeedTest_Click" />
+            <NativeMenuItemSeparator />
+            <NativeMenuItem Header="Automatic speed tests">
+              <NativeMenuItem.Menu>
+                <NativeMenu>
+                  <NativeMenuItem Header="Manual only (off)" ToggleType="Radio" Click="ScheduleOff_Click" />
+                  <NativeMenuItemSeparator />
+                  <NativeMenuItem Header="Every 15 minutes" ToggleType="Radio" Click="Schedule15_Click" />
+                  <NativeMenuItem Header="Every 30 minutes" ToggleType="Radio" Click="Schedule30_Click" />
+                  <NativeMenuItem Header="Every 1 hour" ToggleType="Radio" Click="Schedule60_Click" />
+                  <NativeMenuItem Header="Every 2 hours" ToggleType="Radio" Click="Schedule120_Click" />
+                  <NativeMenuItem Header="Every 4 hours" ToggleType="Radio" Click="Schedule240_Click" />
+                  <NativeMenuItem Header="Every 6 hours" ToggleType="Radio" Click="Schedule360_Click" />
+                </NativeMenu>
+              </NativeMenuItem.Menu>
+            </NativeMenuItem>
+            <NativeMenuItemSeparator />
+            <NativeMenuItem Header="Monitor: starting…" IsEnabled="False" />
+            <NativeMenuItemSeparator />
+            <NativeMenuItem Header="Exit ISPvu" Click="Exit_Click" />
+          </NativeMenu>
+        </TrayIcon.Menu>
+      </TrayIcon>
+    </TrayIcons>
+  </TrayIcon.Icons>
   <Application.Styles>
     <FluentTheme DensityStyle="Normal" />
     <Style Selector="Window">

@@ -1,0 +1,21 @@
+{
+  "name": "ISPvu — Network Evidence",
+  "short_name": "ISPvu",
+  "description": "Private, independent internet performance monitoring.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07100e",
+  "theme_color": "#07100e",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

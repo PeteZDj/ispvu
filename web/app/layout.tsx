@@ -19,6 +19,16 @@ export const metadata: Metadata = {
     template: "%s · ISPvu",
   },
   description: "Private, independent internet performance monitoring for Windows, macOS, Linux and the web.",
+  applicationName: "ISPvu",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon-32x32.png", type: "image/png", sizes: "32x32" },
+      { url: "/favicon-16x16.png", type: "image/png", sizes: "16x16" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  manifest: "/manifest.webmanifest",
   openGraph: {
     title: "ISPvu — Know the connection you pay for",
     description: "Turn everyday connection checks into clear, shareable evidence.",

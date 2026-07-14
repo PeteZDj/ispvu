@@ -32,6 +32,8 @@ ISPvu periodically measures connection quality, keeps a tamper-evident local his
 
 - Real download, upload, latency and jitter measurements
 - Scheduled checks in a separate .NET background agent
+- System-tray controls to run a test, choose a 15-minute to 6-hour schedule, pause automatic checks, restore the dashboard or exit
+- Minimize-to-tray, close-to-tray and single-instance desktop behavior
 - Windows, macOS and Linux desktop UI powered by Avalonia
 - Local SQLite history with a SHA-256 hash chain
 - Plan-delivery and sampled-availability calculations
@@ -90,7 +92,7 @@ npm run build
 Create downloadable archives for every desktop platform:
 
 ```powershell
-./scripts/build-release.ps1 -Version 0.1.0
+./scripts/build-release.ps1 -Version 0.2.0
 ```
 
 Archives are written to `artifacts/releases` and are uploaded automatically by the release workflow when a `v*` tag is pushed.
@@ -113,9 +115,8 @@ An uptime percentage is based on scheduled samples; it is not a claim that every
 
 ## Status
 
-This repository contains the first public MVP. The core monitor, desktop UI, web test, exports and deployment pipeline are working. Planned work includes signed installers, PDF reports, optional encrypted synchronization, richer scheduling controls and regulator-specific report templates.
+This repository contains the first public MVP. The core monitor, desktop UI, tray scheduling, web test, exports and deployment pipeline are working. Planned work includes signed installers, PDF reports, optional encrypted synchronization and regulator-specific report templates.
 
 ## License
 
 MIT © 2026 PeteZDj / Afrosoftware.
-

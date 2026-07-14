@@ -6,6 +6,7 @@
         mc:Ignorable="d" d:DesignWidth="1440" d:DesignHeight="900"
         x:Class="Ispvu.Desktop.MainWindow"
         x:CompileBindings="False"
+        Icon="/Assets/ispvu.ico"
         Title="ISPvu — Know the connection you pay for"
         Width="1240" Height="700" MinWidth="1050" MinHeight="650"
         Background="#07100E">
