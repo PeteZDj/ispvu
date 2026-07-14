@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -14,12 +15,28 @@ public partial class MainWindow : Window
     private readonly JsonSerializerOptions _json = new(JsonSerializerDefaults.Web);
     private MeasurementSettings _settings = new();
     private bool _agentOnline;
+    private bool _allowClose;
+    private bool _isTestRunning;
+    private readonly bool _startHidden;
 
-    public MainWindow()
+    public MainWindow() : this(false)
     {
+    }
+
+    public MainWindow(bool startHidden)
+    {
+        _startHidden = startHidden;
         InitializeComponent();
+        Closing += MainWindow_Closing;
+        PropertyChanged += MainWindow_PropertyChanged;
         Opened += async (_, _) =>
         {
+            if (_startHidden)
+            {
+                Hide();
+                (Application.Current as App)?.SetWindowHidden();
+            }
+
             await RefreshAsync();
             if (!_agentOnline && TryStartBundledAgent())
             {
@@ -28,6 +45,41 @@ public partial class MainWindow : Window
                 await RefreshAsync();
             }
         };
+    }
+
+    public void ShowFromTray()
+    {
+        Show();
+        WindowState = WindowState.Normal;
+        Activate();
+    }
+
+    public void ExitApplication()
+    {
+        _allowClose = true;
+        Close();
+    }
+
+    private void MainWindow_Closing(object? sender, WindowClosingEventArgs e)
+    {
+        if (_allowClose) return;
+        e.Cancel = true;
+        Hide();
+        (Application.Current as App)?.SetWindowHidden();
+    }
+
+    private void MainWindow_PropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property != WindowStateProperty || WindowState != WindowState.Minimized) return;
+
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (WindowState == WindowState.Minimized)
+            {
+                Hide();
+                (Application.Current as App)?.SetWindowHidden();
+            }
+        });
     }
 
     private static bool TryStartBundledAgent()
@@ -69,12 +121,14 @@ public partial class MainWindow : Window
             _settings = await _agent.GetFromJsonAsync<MeasurementSettings>("/api/settings", _json) ?? new MeasurementSettings();
             var history = await _agent.GetFromJsonAsync<List<SpeedTestResult>>("/api/history?limit=100", _json) ?? [];
             ApplyHistory(history);
+            (Application.Current as App)?.UpdateMonitorState(true, _settings);
         }
         catch
         {
             _agentOnline = false;
             AgentStatusText.Text = "Monitor is not running";
             NextTestText.Text = "Start the ISPvu Agent to enable background checks";
+            (Application.Current as App)?.UpdateMonitorState(false, _settings);
         }
     }
 
@@ -85,7 +139,9 @@ public partial class MainWindow : Window
         var latest = summary.Latest;
         SampleCountText.Text = $"{summary.TotalTests} sample{(summary.TotalTests == 1 ? "" : "s")}";
         PlanNameText.Text = $"{_settings.EffectivePlan.DownloadMbps:0} Mbps • {_settings.EffectivePlan.IspName}";
-        NextTestText.Text = $"Checks every {_settings.IntervalMinutes} minutes";
+        NextTestText.Text = _settings.AutomaticMonitoring
+            ? $"Checks every {_settings.IntervalMinutes} minutes"
+            : "Automatic checks are paused";
 
         if (latest is not null)
         {
@@ -120,22 +176,28 @@ public partial class MainWindow : Window
             x.Success ? "VERIFIED" : "FAILED")).ToArray();
     }
 
-    private async void RunTest_Click(object? sender, RoutedEventArgs e)
+    public async Task<bool> RunSpeedTestAsync()
     {
+        if (_isTestRunning) return false;
+
+        _isTestRunning = true;
         RunTestButton.IsEnabled = false;
         RunTestButton.Content = "Testing connection…";
+        (Application.Current as App)?.SetTestRunning(true);
+        var succeeded = false;
         try
         {
             if (!_agentOnline) await RefreshAsync();
             if (!_agentOnline)
             {
                 RunTestButton.Content = "Start the monitor first";
-                return;
+                return false;
             }
             using var response = await _agent.PostAsJsonAsync("/api/tests/run", new RunTestRequest(), _json);
             response.EnsureSuccessStatusCode();
             await RefreshAsync();
             RunTestButton.Content = "Test complete ✓";
+            succeeded = true;
         }
         catch
         {
@@ -146,7 +208,43 @@ public partial class MainWindow : Window
             await Task.Delay(1200);
             RunTestButton.Content = "Run speed test";
             RunTestButton.IsEnabled = true;
+            _isTestRunning = false;
+            (Application.Current as App)?.SetTestRunning(false, succeeded);
         }
+
+        return succeeded;
+    }
+
+    public async Task<bool> SetAutomaticScheduleAsync(int? intervalMinutes)
+    {
+        try
+        {
+            if (!_agentOnline) await RefreshAsync();
+            if (!_agentOnline) return false;
+
+            var updated = intervalMinutes is null
+                ? _settings with { AutomaticMonitoring = false }
+                : _settings with { AutomaticMonitoring = true, IntervalMinutes = intervalMinutes.Value };
+
+            using var response = await _agent.PutAsJsonAsync("/api/settings", updated, _json);
+            response.EnsureSuccessStatusCode();
+            _settings = updated;
+            NextTestText.Text = _settings.AutomaticMonitoring
+                ? $"Checks every {_settings.IntervalMinutes} minutes"
+                : "Automatic checks are paused";
+            (Application.Current as App)?.UpdateMonitorState(true, _settings);
+            return true;
+        }
+        catch
+        {
+            (Application.Current as App)?.UpdateMonitorState(false, _settings);
+            return false;
+        }
+    }
+
+    private async void RunTest_Click(object? sender, RoutedEventArgs e)
+    {
+        await RunSpeedTestAsync();
     }
 
     private async void ExportReport_Click(object? sender, RoutedEventArgs e)
