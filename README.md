@@ -1,0 +1,121 @@
+<div align="center">
+
+# ISPvu
+
+### Know the connection you actually get.
+
+Private, independent internet-performance monitoring for Windows, macOS, Linux and the web.
+
+[Website](https://ispvu.afrosoftware.com) · [Latest downloads](https://github.com/PeteZDj/ispvu/releases/latest) · [Methodology](docs/MEASUREMENT-METHODOLOGY.md) · [IIS deployment](docs/DEPLOY-IIS.md)
+
+</div>
+
+![ISPvu website](docs/screenshots/web-home.png)
+
+ISPvu periodically measures connection quality, keeps a tamper-evident local history, compares observations with the plan you pay for, and exports evidence you can share. It reports what a device observed without pretending to know why a connection was slow.
+
+## Product screenshots
+
+### Cross-platform desktop dashboard
+
+![ISPvu desktop dashboard showing a real measurement](docs/screenshots/desktop-dashboard.png)
+
+### Browser speed test
+
+![ISPvu browser speed test](docs/screenshots/web-test.png)
+
+### Responsive mobile website
+
+<img src="docs/screenshots/web-mobile.png" alt="ISPvu mobile website" width="390" />
+
+## What works today
+
+- Real download, upload, latency and jitter measurements
+- Scheduled checks in a separate .NET background agent
+- Windows, macOS and Linux desktop UI powered by Avalonia
+- Local SQLite history with a SHA-256 hash chain
+- Plan-delivery and sampled-availability calculations
+- Reachability checks for Google, YouTube, Netflix, Microsoft and Amazon
+- Modern browser speed test with device-local history
+- CSV evidence export
+- Static Next.js website served by the ASP.NET Core API
+- One-package IIS deployment
+- Automated cross-platform release archives
+
+Major platforms are used for reachability and response-time checks only. Throughput measurements use Cloudflare's published speed-test endpoints or the ISPvu server endpoints.
+
+## Architecture
+
+```text
+src/Ispvu.Core      measurement models, statistics and test engine
+src/Ispvu.Agent     local scheduler, SQLite history and localhost API
+src/Ispvu.Desktop   Avalonia cross-platform desktop experience
+src/Ispvu.Api       public speed-test endpoints and production web host
+web/                Next.js/React website and browser test
+tests/              calculation and domain tests
+deploy/             background-monitor and IIS deployment assets
+```
+
+The desktop application talks only to `127.0.0.1:5137`. The local agent protects its API with a random 256-bit token stored in the current user's application-data directory.
+
+## Run locally
+
+Requirements: .NET 10 SDK and Node.js 22 or newer.
+
+```powershell
+dotnet run --project src/Ispvu.Agent
+dotnet run --project src/Ispvu.Desktop
+dotnet run --project src/Ispvu.Api --urls http://127.0.0.1:5074
+```
+
+In another terminal:
+
+```powershell
+cd web
+npm install
+npm run dev -- --webpack
+```
+
+Open `http://localhost:3000`.
+
+## Build and test
+
+```powershell
+dotnet test ISPvu.slnx -c Release
+cd web
+npm ci
+npm run build
+```
+
+Create downloadable archives for every desktop platform:
+
+```powershell
+./scripts/build-release.ps1 -Version 0.1.0
+```
+
+Archives are written to `artifacts/releases` and are uploaded automatically by the release workflow when a `v*` tag is pushed.
+
+## Deploy to Windows IIS
+
+ISPvu's web build is exported as static files and bundled into the ASP.NET Core API, so production requires one IIS application and no Node.js process.
+
+```powershell
+./scripts/publish-iis.ps1
+```
+
+Deploy the generated `artifacts/iis` folder as the IIS site for `ispvu.afrosoftware.com`. See the complete [IIS deployment guide](docs/DEPLOY-IIS.md).
+
+## Data and privacy
+
+Desktop history stays in the local application-data folder by default. Browser-test history stays in that browser. ISPvu does not include advertising trackers and does not require an account for local monitoring.
+
+An uptime percentage is based on scheduled samples; it is not a claim that every second between samples was available. VPNs, Wi-Fi quality, device load, endpoint load and other conditions can affect a result.
+
+## Status
+
+This repository contains the first public MVP. The core monitor, desktop UI, web test, exports and deployment pipeline are working. Planned work includes signed installers, PDF reports, optional encrypted synchronization, richer scheduling controls and regulator-specific report templates.
+
+## License
+
+MIT © 2026 PeteZDj / Afrosoftware.
+

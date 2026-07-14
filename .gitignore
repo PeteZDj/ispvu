@@ -1,0 +1,17 @@
+**/bin/
+**/obj/
+**/.vs/
+web/node_modules/
+web/.next/
+web/out/
+web/.env.local
+artifacts/
+.idea/
+.vscode/
+*.user
+*.suo
+*.db
+*.log
+.DS_Store
+Thumbs.db
+

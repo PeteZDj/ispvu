@@ -1,0 +1,180 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="using:Ispvu.Desktop"
+        mc:Ignorable="d" d:DesignWidth="1440" d:DesignHeight="900"
+        x:Class="Ispvu.Desktop.MainWindow"
+        x:CompileBindings="False"
+        Title="ISPvu — Know the connection you pay for"
+        Width="1240" Height="700" MinWidth="1050" MinHeight="650"
+        Background="#07100E">
+  <Grid ColumnDefinitions="240,*">
+    <Border Grid.Column="0" Background="#091310" BorderBrush="#18251F" BorderThickness="0,0,1,0" Padding="18,20">
+      <Grid RowDefinitions="Auto,32,*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <Border Width="38" Height="38" CornerRadius="11" Background="#55E89F">
+            <TextBlock Text="IV" Foreground="#06110D" FontSize="16" FontWeight="Black" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel VerticalAlignment="Center" Spacing="0">
+            <TextBlock Text="ISPvu" FontWeight="Bold" FontSize="19" Foreground="#F2FFF9" />
+            <TextBlock Text="NETWORK EVIDENCE" FontSize="8" FontWeight="Bold" Foreground="#638078" LetterSpacing="1.2" />
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2">
+          <TextBlock Classes="eyebrow" Text="MONITOR" Margin="14,0,0,8" />
+          <Button Classes="nav active" Content="●   Overview" />
+          <Button Classes="nav" Content="↗   Live test" />
+          <Button Classes="nav" Content="⌁   History" />
+          <Button Classes="nav" Content="◫   Reports" />
+          <TextBlock Classes="eyebrow" Text="MANAGE" Margin="14,24,0,8" />
+          <Button Classes="nav" Content="◎   Destinations" />
+          <Button Classes="nav" Content="◷   Schedule" />
+          <Button Classes="nav" Content="⚙   Settings" />
+        </StackPanel>
+
+        <Border Grid.Row="3" CornerRadius="13" Background="#0D1B17" BorderBrush="#1C342C" BorderThickness="1" Padding="14">
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
+            <Border Width="34" Height="34" CornerRadius="17" Background="#17372D">
+              <TextBlock Text="✓" Foreground="#59E9A2" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" />
+            </Border>
+            <StackPanel Grid.Column="1" Margin="10,0,0,0">
+              <TextBlock x:Name="AgentStatusText" Text="Checking monitor…" FontSize="12" FontWeight="SemiBold" Foreground="#D8E8E1" />
+              <TextBlock Text="Local data stays private" FontSize="10" Foreground="#6F887E" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Column="1" RowDefinitions="68,*">
+      <Border Grid.Row="0" BorderBrush="#17241F" BorderThickness="0,0,0,1" Padding="28,0">
+        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+            <Ellipse Width="8" Height="8" Fill="#58EAA2" />
+            <TextBlock Text="Monitoring active" FontSize="12" Foreground="#9BB0A8" />
+            <TextBlock Text="•" Foreground="#3C5149" />
+            <TextBlock x:Name="NextTestText" Text="Next check in 58 minutes" FontSize="12" Foreground="#667D74" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
+            <Button Classes="secondary" Content="Export report" Click="ExportReport_Click" />
+            <Button x:Name="RunTestButton" Classes="primary" Content="Run speed test" Click="RunTest_Click" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <ScrollViewer Grid.Row="1">
+        <StackPanel Margin="28,26,28,36" Spacing="20">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="Connection overview" FontSize="27" FontWeight="Bold" Foreground="#F2FFF9" />
+              <TextBlock Text="Independent measurements from this device, compared with your plan." FontSize="13" Foreground="#738A81" Margin="0,5,0,0" />
+            </StackPanel>
+            <Border Grid.Column="1" Background="#10221C" BorderBrush="#1D3A30" BorderThickness="1" CornerRadius="20" Padding="12,7" VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <Ellipse Width="7" Height="7" Fill="#55E89F" VerticalAlignment="Center" />
+                <TextBlock x:Name="CurrentNetworkText" Text="Active network" FontSize="11" Foreground="#B4C9C0" />
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="12">
+            <Border Classes="card">
+              <StackPanel Spacing="7">
+                <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="eyebrow" Text="DOWNLOAD" /><TextBlock Grid.Column="1" Text="↓" Foreground="#55E89F" FontSize="18" /></Grid>
+                <StackPanel Orientation="Horizontal" Spacing="6"><TextBlock x:Name="DownloadText" Classes="metric" Text="—" /><TextBlock Text="Mbps" FontSize="12" Foreground="#6F887E" VerticalAlignment="Bottom" Margin="0,0,0,5" /></StackPanel>
+                <TextBlock x:Name="DownloadComparisonText" Text="Waiting for first test" FontSize="11" Foreground="#789087" />
+              </StackPanel>
+            </Border>
+            <Border Grid.Column="1" Classes="card">
+              <StackPanel Spacing="7">
+                <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="eyebrow" Text="UPLOAD" /><TextBlock Grid.Column="1" Text="↑" Foreground="#7DB3FF" FontSize="18" /></Grid>
+                <StackPanel Orientation="Horizontal" Spacing="6"><TextBlock x:Name="UploadText" Classes="metric" Text="—" /><TextBlock Text="Mbps" FontSize="12" Foreground="#6F887E" VerticalAlignment="Bottom" Margin="0,0,0,5" /></StackPanel>
+                <TextBlock Text="Measured to nearest test edge" FontSize="11" Foreground="#789087" />
+              </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Classes="card">
+              <StackPanel Spacing="7">
+                <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="eyebrow" Text="LATENCY" /><TextBlock Grid.Column="1" Text="⌁" Foreground="#F0C96A" FontSize="18" /></Grid>
+                <StackPanel Orientation="Horizontal" Spacing="6"><TextBlock x:Name="LatencyText" Classes="metric" Text="—" /><TextBlock Text="ms" FontSize="12" Foreground="#6F887E" VerticalAlignment="Bottom" Margin="0,0,0,5" /></StackPanel>
+                <TextBlock x:Name="LatencyQualityText" Text="Median response time" FontSize="11" Foreground="#789087" />
+              </StackPanel>
+            </Border>
+            <Border Grid.Column="3" Classes="card">
+              <StackPanel Spacing="7">
+                <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="eyebrow" Text="PLAN DELIVERED" /><TextBlock Grid.Column="1" Text="◉" Foreground="#C394FF" FontSize="18" /></Grid>
+                <StackPanel Orientation="Horizontal" Spacing="2"><TextBlock x:Name="PlanPercentText" Classes="metric" Text="—" /><TextBlock Text="%" FontSize="12" Foreground="#6F887E" VerticalAlignment="Bottom" Margin="0,0,0,5" /></StackPanel>
+                <TextBlock x:Name="PlanNameText" Text="100 Mbps plan" FontSize="11" Foreground="#789087" />
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <Grid ColumnDefinitions="2*,1*" ColumnSpacing="14">
+            <Border Classes="card" MinHeight="330">
+              <Grid RowDefinitions="Auto,*,Auto">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel>
+                    <TextBlock Text="Performance over time" FontSize="17" FontWeight="SemiBold" Foreground="#EFFCF7" />
+                    <TextBlock Text="Download throughput • last 14 measurements" FontSize="11" Foreground="#6D837A" Margin="0,4,0,0" />
+                  </StackPanel>
+                  <Border Grid.Column="1" CornerRadius="8" Background="#13231E" Padding="10,6"><TextBlock Text="Last 7 days" FontSize="10" Foreground="#9DB1AA" /></Border>
+                </Grid>
+                <local:SpeedChart x:Name="PerformanceChart" Grid.Row="1" Margin="0,22,0,10" Height="210" />
+                <Grid Grid.Row="2" ColumnDefinitions="Auto,18,Auto,*">
+                  <Ellipse Width="7" Height="7" Fill="#55E89F" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="" />
+                  <TextBlock Grid.Column="2" Text="Actual speed" FontSize="10" Foreground="#82968F" />
+                  <TextBlock Grid.Column="3" Text="Goal line: 80% of your plan" HorizontalAlignment="Right" FontSize="10" Foreground="#657B73" />
+                </Grid>
+              </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Classes="card">
+              <Grid RowDefinitions="Auto,Auto,*,Auto">
+                <TextBlock Text="Service reachability" FontSize="17" FontWeight="SemiBold" Foreground="#EFFCF7" />
+                <TextBlock Grid.Row="1" Text="Response time, not throughput" FontSize="11" Foreground="#6D837A" Margin="0,4,0,15" />
+                <ItemsControl x:Name="ProbeList" Grid.Row="2">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,7">
+                        <Border Width="30" Height="30" CornerRadius="9" Background="#14241F"><TextBlock Text="{Binding Initial}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#9FB4AB" FontSize="11" FontWeight="Bold" /></Border>
+                        <StackPanel Grid.Column="1" Margin="10,0,0,0"><TextBlock Text="{Binding Name}" FontSize="12" Foreground="#DCEBE5" /><TextBlock Text="{Binding Category}" FontSize="9" Foreground="#62776F" /></StackPanel>
+                        <StackPanel Grid.Column="2" HorizontalAlignment="Right"><TextBlock Text="{Binding Latency}" FontSize="11" Foreground="#B5C7C0" HorizontalAlignment="Right" /><TextBlock Text="{Binding Status}" FontSize="9" Foreground="#55E89F" HorizontalAlignment="Right" /></StackPanel>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Grid.Row="3" Text="Major platforms are checked for reachability only." TextWrapping="Wrap" FontSize="9" Foreground="#5F756C" Margin="0,12,0,0" />
+              </Grid>
+            </Border>
+          </Grid>
+
+          <Border Classes="card">
+            <Grid RowDefinitions="Auto,Auto">
+              <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                <StackPanel><TextBlock Text="Recent evidence" FontSize="17" FontWeight="SemiBold" Foreground="#EFFCF7" /><TextBlock Text="Every result is hash-chained in local storage" FontSize="11" Foreground="#6D837A" Margin="0,3,0,0" /></StackPanel>
+                <TextBlock Grid.Column="1" x:Name="SampleCountText" Text="0 samples" Foreground="#789087" FontSize="11" VerticalAlignment="Center" />
+              </Grid>
+              <ItemsControl x:Name="HistoryList" Grid.Row="1">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border BorderBrush="#1A2A25" BorderThickness="0,1,0,0" Padding="0,12">
+                      <Grid ColumnDefinitions="160,*,*,*,120">
+                        <StackPanel><TextBlock Text="{Binding Date}" FontSize="11" Foreground="#D4E3DD" /><TextBlock Text="{Binding Time}" FontSize="9" Foreground="#647971" /></StackPanel>
+                        <TextBlock Grid.Column="1" Text="{Binding Download}" Foreground="#D4E3DD" FontSize="11" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Text="{Binding Upload}" Foreground="#D4E3DD" FontSize="11" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="3" Text="{Binding Latency}" Foreground="#D4E3DD" FontSize="11" VerticalAlignment="Center" />
+                        <Border Grid.Column="4" CornerRadius="10" Background="#123025" Padding="8,4" HorizontalAlignment="Right"><TextBlock Text="{Binding Status}" Foreground="#58EAA2" FontSize="9" /></Border>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Grid>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </Grid>
+</Window>

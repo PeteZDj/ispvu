@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Ispvu.Agent/Ispvu.Agent.csproj" />
+    <Project Path="src/Ispvu.Api/Ispvu.Api.csproj" />
+    <Project Path="src/Ispvu.Core/Ispvu.Core.csproj" />
+    <Project Path="src/Ispvu.Desktop/Ispvu.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Ispvu.Core.Tests/Ispvu.Core.Tests.csproj" />
+  </Folder>
+</Solution>
