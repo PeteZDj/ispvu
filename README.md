@@ -6,7 +6,7 @@
 
 Private, independent internet-performance monitoring for Windows, macOS, Linux and the web.
 
-[Website](https://ispvu.afrosoftware.com) · [Latest downloads](https://github.com/PeteZDj/ispvu/releases/latest) · [Methodology](docs/MEASUREMENT-METHODOLOGY.md) · [IIS deployment](docs/DEPLOY-IIS.md)
+[Website](https://ispvu.afrosoftware.com) · [Installers and updates](https://github.com/PeteZDj/ispvu/releases/latest) · [Methodology](docs/MEASUREMENT-METHODOLOGY.md) · [IIS deployment](docs/DEPLOY-IIS.md)
 
 </div>
 
@@ -89,7 +89,11 @@ npm ci
 npm run build
 ```
 
-Create downloadable archives for every desktop platform:
+Install the packaged desktop app for automatic update downloads at startup and every four hours. Downloaded updates apply the next time you launch ISPvu. The tray menu opens the dashboard and checks for updates. Windows Setup includes the local monitor and the .NET runtime.
+
+To build an update-enabled package on its native platform, install vpk 1.2.161 and run scripts/package-updates.ps1 with the target RID.
+
+Create standalone archives for every desktop platform:
 
 ```powershell
 ./scripts/build-release.ps1 -Version 0.2.0

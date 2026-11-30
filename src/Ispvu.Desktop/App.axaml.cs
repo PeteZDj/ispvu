@@ -23,6 +23,28 @@ public partial class App : Application
     private NativeMenuItem? _schedule240Item;
     private NativeMenuItem? _schedule360Item;
 
+    private NativeMenuItem? _updateItem;
+    private readonly DispatcherTimer _updateTimer = new() { Interval = TimeSpan.FromHours(4) };
+    private bool _checking;
+    private async void CheckUpdates_Click(object? sender, EventArgs e) => await CheckUpdatesAsync();
+
+    private async Task CheckUpdatesAsync()
+    {
+        if (_checking || _updateItem is null) return;
+        _checking = true;
+        try
+        {
+            var manager = new Velopack.UpdateManager(new Velopack.Sources.GithubSource("https://github.com/PeteZDj/ispvu", null, false));
+            if (!manager.IsInstalled) { _updateItem.Header = "Updates · install the packaged app"; return; }
+            _updateItem.Header = "Checking for updates…";
+            var update = await manager.CheckForUpdatesAsync();
+            if (update != null) await manager.DownloadUpdatesAsync(update);
+            _updateItem.Header = update == null ? "Up to date · check again" : "Update ready · applies at next launch";
+        }
+        catch (Exception) { _updateItem.Header = "Update check failed · retry"; }
+        finally { _checking = false; }
+    }
+
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
@@ -34,6 +56,7 @@ public partial class App : Application
         var icons = TrayIcon.GetIcons(this);
         _trayIcon = icons?[0];
         var menuItems = _trayIcon?.Menu?.Items;
+        _updateItem = menuItems?.OfType<NativeMenuItem>().FirstOrDefault(i => i.Header == "Check for updates");
         _trayStatusItem = menuItems?[5] as NativeMenuItem;
         var scheduleItems = (menuItems?[3] as NativeMenuItem)?.Menu?.Items;
         _scheduleOffItem = scheduleItems?[0] as NativeMenuItem;
@@ -54,6 +77,10 @@ public partial class App : Application
                 string.Equals(arg, "--tray", StringComparison.OrdinalIgnoreCase));
             _mainWindow = new MainWindow(startHidden);
             desktop.MainWindow = _mainWindow;
+            _mainWindow.Opened += async (_, _) => await CheckUpdatesAsync();
+            _updateTimer.Tick += async (_, _) => await CheckUpdatesAsync();
+            _updateTimer.Start();
+            desktop.Exit += (_, _) => _updateTimer.Stop();
         }
 
         base.OnFrameworkInitializationCompleted();

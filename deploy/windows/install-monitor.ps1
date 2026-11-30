@@ -20,6 +20,7 @@ if (Test-Path -LiteralPath $desktop) {
     $shortcut.IconLocation = "$desktop,0"
     $shortcut.Description = "ISPvu connection monitor"
     $shortcut.Save()
+    Start-Process -FilePath $desktop -WorkingDirectory $PSScriptRoot
 }
 
 Write-Host "ISPvu Monitor and its tray controls will now start when $env:USERNAME signs in."

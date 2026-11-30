@@ -1,0 +1,27 @@
+name: Desktop update packages
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, rid: linux-x64}
+          - {runner: macos-15, rid: osx-arm64}
+          - {runner: macos-15-intel, rid: osx-x64}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet tool install --global vpk --version 1.2.161
+      - shell: pwsh
+        run: ./scripts/package-updates.ps1 -Rid ${{ matrix.rid }} -Version 0.3.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ispvu-${{ matrix.rid }}
+          path: artifacts/feed-${{ matrix.rid }}/*
+          if-no-files-found: error

@@ -30,6 +30,7 @@
             <NativeMenuItemSeparator />
             <NativeMenuItem Header="Monitor: starting…" IsEnabled="False" />
             <NativeMenuItemSeparator />
+            <NativeMenuItem Header="Check for updates" Click="CheckUpdates_Click" />
             <NativeMenuItem Header="Exit ISPvu" Click="Exit_Click" />
           </NativeMenu>
         </TrayIcon.Menu>

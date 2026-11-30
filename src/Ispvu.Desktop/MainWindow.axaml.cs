@@ -87,11 +87,12 @@ public partial class MainWindow : Window
         try
         {
             var agentDll = Path.Combine(AppContext.BaseDirectory, "agent", "Ispvu.Agent.dll");
-            if (!File.Exists(agentDll)) return false;
+            var agentExe = Path.Combine(Path.GetDirectoryName(agentDll)!, OperatingSystem.IsWindows() ? "Ispvu.Agent.exe" : "Ispvu.Agent");
+            if (!File.Exists(agentExe) && !File.Exists(agentDll)) return false;
             Process.Start(new ProcessStartInfo
             {
-                FileName = "dotnet",
-                Arguments = $"\"{agentDll}\"",
+                FileName = File.Exists(agentExe) ? agentExe : "dotnet",
+                Arguments = File.Exists(agentExe) ? "" : $"\"{agentDll}\"",
                 WorkingDirectory = Path.GetDirectoryName(agentDll)!,
                 UseShellExecute = false,
                 CreateNoWindow = true
