@@ -25,14 +25,13 @@
 
         <StackPanel Grid.Row="2">
           <TextBlock Classes="eyebrow" Text="MONITOR" Margin="14,0,0,8" />
-          <Button Classes="nav active" Content="●   Overview" />
-          <Button Classes="nav" Content="↗   Live test" />
-          <Button Classes="nav" Content="⌁   History" />
-          <Button Classes="nav" Content="◫   Reports" />
+          <Button Classes="nav" Content="●   Overview" Click="Overview_Click" />
+          <Button Classes="nav" Content="↗   Run live test" Click="RunTest_Click" />
+          <Button Classes="nav" Content="⌁   History" Click="History_Click" />
+          <Button Classes="nav" Content="◫   Export report" Click="ExportReport_Click" />
           <TextBlock Classes="eyebrow" Text="MANAGE" Margin="14,24,0,8" />
-          <Button Classes="nav" Content="◎   Destinations" />
-          <Button Classes="nav" Content="◷   Schedule" />
-          <Button Classes="nav" Content="⚙   Settings" />
+          <Button Classes="nav" Content="◎   Destinations" Click="Destinations_Click" />
+          <Button Classes="nav" Content="◷   Monitoring settings" Click="Settings_Click" />
         </StackPanel>
 
         <Border Grid.Row="3" CornerRadius="13" Background="#0D1B17" BorderBrush="#1C342C" BorderThickness="1" Padding="14">
@@ -54,9 +53,9 @@
         <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
           <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
             <Ellipse Width="8" Height="8" Fill="#58EAA2" />
-            <TextBlock Text="Monitoring active" FontSize="12" Foreground="#9BB0A8" />
+            <TextBlock x:Name="MonitoringStateText" Text="Checking monitor" FontSize="12" Foreground="#9BB0A8" />
             <TextBlock Text="•" Foreground="#3C5149" />
-            <TextBlock x:Name="NextTestText" Text="Next check in 58 minutes" FontSize="12" Foreground="#667D74" />
+            <TextBlock x:Name="NextTestText" Text="" FontSize="12" Foreground="#667D74" />
           </StackPanel>
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
             <Button Classes="secondary" Content="Export report" Click="ExportReport_Click" />
@@ -65,7 +64,7 @@
         </Grid>
       </Border>
 
-      <ScrollViewer Grid.Row="1">
+      <ScrollViewer x:Name="DashboardScroll" Grid.Row="1">
         <StackPanel Margin="28,26,28,36" Spacing="20">
           <Grid ColumnDefinitions="*,Auto">
             <StackPanel>
@@ -106,7 +105,7 @@
               <StackPanel Spacing="7">
                 <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="eyebrow" Text="PLAN DELIVERED" /><TextBlock Grid.Column="1" Text="◉" Foreground="#C394FF" FontSize="18" /></Grid>
                 <StackPanel Orientation="Horizontal" Spacing="2"><TextBlock x:Name="PlanPercentText" Classes="metric" Text="—" /><TextBlock Text="%" FontSize="12" Foreground="#6F887E" VerticalAlignment="Bottom" Margin="0,0,0,5" /></StackPanel>
-                <TextBlock x:Name="PlanNameText" Text="100 Mbps plan" FontSize="11" Foreground="#789087" />
+                <TextBlock x:Name="PlanNameText" Text="Reading plan…" FontSize="11" Foreground="#789087" />
               </StackPanel>
             </Border>
           </Grid>
@@ -117,16 +116,18 @@
                 <Grid ColumnDefinitions="*,Auto">
                   <StackPanel>
                     <TextBlock Text="Performance over time" FontSize="17" FontWeight="SemiBold" Foreground="#EFFCF7" />
-                    <TextBlock Text="Download throughput • last 14 measurements" FontSize="11" Foreground="#6D837A" Margin="0,4,0,0" />
+                    <TextBlock x:Name="ChartCaption" Text="Waiting for a successful test" FontSize="11" Foreground="#6D837A" Margin="0,4,0,0" />
                   </StackPanel>
-                  <Border Grid.Column="1" CornerRadius="8" Background="#13231E" Padding="10,6"><TextBlock Text="Last 7 days" FontSize="10" Foreground="#9DB1AA" /></Border>
+                  <ComboBox x:Name="HistoryRange" Grid.Column="1" SelectedIndex="0" SelectionChanged="Range_Changed">
+                    <ComboBoxItem Content="Last 24 hours"/><ComboBoxItem Content="Last 7 days"/><ComboBoxItem Content="Last 30 days"/>
+                  </ComboBox>
                 </Grid>
                 <local:SpeedChart x:Name="PerformanceChart" Grid.Row="1" Margin="0,22,0,10" Height="210" />
                 <Grid Grid.Row="2" ColumnDefinitions="Auto,18,Auto,*">
                   <Ellipse Width="7" Height="7" Fill="#55E89F" VerticalAlignment="Center" />
                   <TextBlock Grid.Column="1" Text="" />
                   <TextBlock Grid.Column="2" Text="Actual speed" FontSize="10" Foreground="#82968F" />
-                  <TextBlock Grid.Column="3" Text="Goal line: 80% of your plan" HorizontalAlignment="Right" FontSize="10" Foreground="#657B73" />
+                  <TextBlock Grid.Column="3" x:Name="GoalLabel" Text="" HorizontalAlignment="Right" FontSize="10" Foreground="#657B73" />
                 </Grid>
               </Grid>
             </Border>

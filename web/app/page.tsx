@@ -111,11 +111,12 @@ export default function Home() {
       <section className="section downloadSection" id="downloads">
         <div className="sectionIntro centered"><span className="sectionTag">DOWNLOAD ISPvu</span><h2>Keep watch, even when<br />the browser is closed.</h2><p>The desktop monitor runs in the background, stores results locally and gives you the complete picture.</p></div>
         <div className="downloadGrid">
-          <a className="downloadCard featured" href={`${releases}/download/ispvu-win-x64.zip`}><span className="recommended">RECOMMENDED</span><div className="osIcon"><Laptop /></div><div><h3>Windows</h3><p>Windows 10 and 11 · x64</p></div><Download /><small>Framework-dependent ZIP</small></a>
-          <a className="downloadCard" href={`${releases}/download/ispvu-macos-x64.zip`}><div className="osIcon"><Laptop /></div><div><h3>macOS</h3><p>macOS 12+ · Intel</p></div><Download /><small>Framework-dependent ZIP</small></a>
-          <a className="downloadCard" href={`${releases}/download/ispvu-linux-x64.zip`}><div className="osIcon"><Server /></div><div><h3>Linux</h3><p>Ubuntu, Debian and more</p></div><Download /><small>Framework-dependent ZIP</small></a>
+          <a className="downloadCard featured" href={`${releases}/download/ISPvu-win-x64-Setup.exe`}><span className="recommended">RECOMMENDED</span><div className="osIcon"><Laptop /></div><div><h3>Windows</h3><p>Windows 10 and 11 · x64</p></div><Download /><small>Windows installer</small></a>
+          <a className="downloadCard" href={`${releases}/download/ISPvu-osx-arm64-Setup.pkg`}><div className="osIcon"><Laptop /></div><div><h3>macOS · ARM</h3><p>Apple silicon</p></div><Download /><small>Mac installer</small></a>
+          <a className="downloadCard" href={`${releases}/download/ISPvu-osx-x64-Setup.pkg`}><div className="osIcon"><Laptop /></div><div><h3>macOS</h3><p>macOS 12+ · Intel</p></div><Download /><small>Mac installer</small></a>
+          <a className="downloadCard" href={`${releases}/download/ISPvu-linux-x64.AppImage`}><div className="osIcon"><Server /></div><div><h3>Linux</h3><p>Ubuntu, Debian and more</p></div><Download /><small>AppImage</small></a>
         </div>
-        <p className="requirements">Requires the current .NET Desktop Runtime. <a href={releases}>View every release and checksum <ArrowRight size={13} /></a></p>
+        <p className="requirements">Installers include the runtime and automatic updates. <a href={releases}>View every release and checksum <ArrowRight size={13} /></a></p>
       </section>
 
       <section className="methodSection" id="methodology">

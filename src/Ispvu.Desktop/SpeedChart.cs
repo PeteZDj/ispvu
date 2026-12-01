@@ -35,7 +35,8 @@ public sealed class SpeedChart : Control
             context.DrawLine(gridPen, new Point(0, y), new Point(width, y));
         }
 
-        var values = _values.Count > 1 ? _values : new double[] { 64, 72, 68, 81, 76, 84, 79, 88, 82, 91, 86, 93 };
+        var values = _values;
+        if (values.Count == 0) return;
         var max = Math.Max(values.Max() * 1.15, Math.Max(_goal * 1.15, 10));
         var goalY = height - (_goal / max * height);
         context.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#55675F")), 1, dashStyle: DashStyle.Dash), new Point(0, goalY), new Point(width, goalY));
@@ -45,7 +46,7 @@ public sealed class SpeedChart : Control
         {
             for (var i = 0; i < values.Count; i++)
             {
-                var x = i * width / (values.Count - 1);
+                var x = values.Count == 1 ? width / 2 : i * width / (values.Count - 1);
                 var y = height - values[i] / max * height;
                 if (i == 0) stream.BeginFigure(new Point(x, y), false);
                 else stream.LineTo(new Point(x, y));
@@ -55,7 +56,7 @@ public sealed class SpeedChart : Control
 
         for (var i = 0; i < values.Count; i++)
         {
-            var x = i * width / (values.Count - 1);
+            var x = values.Count == 1 ? width / 2 : i * width / (values.Count - 1);
             var y = height - values[i] / max * height;
             context.DrawEllipse(new SolidColorBrush(Color.Parse("#07100E")), new Pen(new SolidColorBrush(Color.Parse("#55E89F")), 2), new Point(x, y), 3.5, 3.5);
         }

@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Avalonia.Platform.Storage;
 using Ispvu.Core;
 
 namespace Ispvu.Desktop;
@@ -18,6 +19,9 @@ public partial class MainWindow : Window
     private bool _allowClose;
     private bool _isTestRunning;
     private readonly bool _startHidden;
+    private IReadOnlyList<SpeedTestResult> _history = [];
+    private readonly DispatcherTimer _refreshTimer = new() { Interval = TimeSpan.FromMinutes(1) };
+    private bool _refreshing;
 
     public MainWindow() : this(false)
     {
@@ -29,8 +33,11 @@ public partial class MainWindow : Window
         InitializeComponent();
         Closing += MainWindow_Closing;
         PropertyChanged += MainWindow_PropertyChanged;
+        _refreshTimer.Tick += async (_, _) => { if (IsVisible && !_isTestRunning) await RefreshAsync(); };
+        Closed += (_, _) => _refreshTimer.Stop();
         Opened += async (_, _) =>
         {
+            _refreshTimer.Start();
             if (_startHidden)
             {
                 Hide();
@@ -111,34 +118,38 @@ public partial class MainWindow : Window
 
     private async Task RefreshAsync()
     {
-        ConfigureToken();
+        if (_refreshing) return;
+        _refreshing = true;
         try
         {
+            ConfigureToken();
             using var health = await _agent.GetAsync("/health");
             _agentOnline = health.IsSuccessStatusCode;
             AgentStatusText.Text = _agentOnline ? "Monitor is running" : "Monitor needs attention";
-            if (!_agentOnline) return;
+            if (!_agentOnline) throw new HttpRequestException();
 
             _settings = await _agent.GetFromJsonAsync<MeasurementSettings>("/api/settings", _json) ?? new MeasurementSettings();
-            var history = await _agent.GetFromJsonAsync<List<SpeedTestResult>>("/api/history?limit=100", _json) ?? [];
-            ApplyHistory(history);
+            _history = await _agent.GetFromJsonAsync<List<SpeedTestResult>>("/api/history?limit=5000", _json) ?? [];
+            ApplyHistory(_history);
             (Application.Current as App)?.UpdateMonitorState(true, _settings);
         }
         catch
         {
             _agentOnline = false;
+            MonitoringStateText.Text = "Monitor offline";
             AgentStatusText.Text = "Monitor is not running";
             NextTestText.Text = "Start the ISPvu Agent to enable background checks";
             (Application.Current as App)?.UpdateMonitorState(false, _settings);
         }
+        finally { _refreshing = false; }
     }
 
     private void ApplyHistory(IReadOnlyList<SpeedTestResult> history)
     {
         var ordered = history.OrderByDescending(x => x.Timestamp).ToArray();
-        var summary = MeasurementStatistics.Summarize(ordered, _settings.EffectivePlan);
-        var latest = summary.Latest;
-        SampleCountText.Text = $"{summary.TotalTests} sample{(summary.TotalTests == 1 ? "" : "s")}";
+
+        var latest = ordered.FirstOrDefault(x => x.Success);
+        MonitoringStateText.Text = _settings.AutomaticMonitoring ? "Monitoring active" : "Monitoring paused";
         PlanNameText.Text = $"{_settings.EffectivePlan.DownloadMbps:0} Mbps • {_settings.EffectivePlan.IspName}";
         NextTestText.Text = _settings.AutomaticMonitoring
             ? $"Checks every {_settings.IntervalMinutes} minutes"
@@ -153,7 +164,7 @@ public partial class MainWindow : Window
             DownloadComparisonText.Text = $"{latest.PlanPerformancePercent(_settings.EffectivePlan.DownloadMbps):0}% of your download plan";
             LatencyQualityText.Text = latest.LatencyMs < 40 ? "Excellent response time" : latest.LatencyMs < 80 ? "Good response time" : "Elevated response time";
             CurrentNetworkText.Text = latest.NetworkType;
-            ProbeList.ItemsSource = latest.Probes.Select(p => new ProbeRow(p.Name[..1], p.Name, p.Category, p.Reachable ? $"{p.LatencyMs:0} ms" : "—", p.Reachable ? "ONLINE" : "UNREACHABLE")).ToArray();
+            ProbeList.ItemsSource = latest.Probes.Select(p => new ProbeRow(p.Name.FirstOrDefault().ToString(), p.Name, p.Category, p.Reachable ? $"{p.LatencyMs:0} ms" : "—", p.Reachable ? "ONLINE" : "UNREACHABLE")).ToArray();
         }
         else
         {
@@ -166,15 +177,22 @@ public partial class MainWindow : Window
             };
         }
 
-        PerformanceChart.Values = ordered.Where(x => x.Success).Take(14).Reverse().Select(x => x.DownloadMbps).ToArray();
+        var days = HistoryRange.SelectedIndex switch { 1 => 7, 2 => 30, _ => 1 };
+        var cutoff = DateTimeOffset.UtcNow.AddDays(-days);
+        var period = ordered.Where(x => x.Timestamp >= cutoff).ToArray();
+        var chart = period.Where(x => x.Success).Take(100).Reverse().Select(x => x.DownloadMbps).ToArray();
+        PerformanceChart.Values = chart;
+        ChartCaption.Text = chart.Length == 0 ? "No successful tests in this period" : $"Download speed · {chart.Length} most recent successful measurements";
+        GoalLabel.Text = $"Goal: {_settings.EffectivePlan.PerformanceTargetPercent:0}% of plan";
+        SampleCountText.Text = period.Length == 0 ? "No tests in this period" : $"{Math.Min(period.Length, 50)} of {period.Length} tests";
         PerformanceChart.Goal = _settings.EffectivePlan.DownloadMbps * _settings.EffectivePlan.PerformanceTargetPercent / 100d;
-        HistoryList.ItemsSource = ordered.Take(6).Select(x => new HistoryRow(
+        HistoryList.ItemsSource = period.Take(50).Select(x => new HistoryRow(
             x.Timestamp.ToLocalTime().ToString("ddd, dd MMM"),
             x.Timestamp.ToLocalTime().ToString("HH:mm:ss"),
             $"↓ {x.DownloadMbps:0.0} Mbps",
             $"↑ {x.UploadMbps:0.0} Mbps",
             $"{x.LatencyMs:0} ms",
-            x.Success ? "VERIFIED" : "FAILED")).ToArray();
+            x.Success ? "COMPLETED" : "FAILED")).ToArray();
     }
 
     public async Task<bool> RunSpeedTestAsync()
@@ -230,6 +248,7 @@ public partial class MainWindow : Window
             using var response = await _agent.PutAsJsonAsync("/api/settings", updated, _json);
             response.EnsureSuccessStatusCode();
             _settings = updated;
+            MonitoringStateText.Text = _settings.AutomaticMonitoring ? "Monitoring active" : "Monitoring paused";
             NextTestText.Text = _settings.AutomaticMonitoring
                 ? $"Checks every {_settings.IntervalMinutes} minutes"
                 : "Automatic checks are paused";
@@ -250,13 +269,47 @@ public partial class MainWindow : Window
 
     private async void ExportReport_Click(object? sender, RoutedEventArgs e)
     {
-        if (!_agentOnline) return;
-        var downloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
-        Directory.CreateDirectory(downloads);
-        var file = Path.Combine(downloads, $"ispvu-report-{DateTime.Now:yyyy-MM-dd-HHmm}.csv");
-        var bytes = await _agent.GetByteArrayAsync("/api/export.csv");
-        await File.WriteAllBytesAsync(file, bytes);
-        Process.Start(new ProcessStartInfo { FileName = downloads, UseShellExecute = true });
+        try
+        {
+            if (!_agentOnline) await RefreshAsync();
+            if (!_agentOnline) { NextTestText.Text = "Reconnect the monitor to export measurements."; return; }
+            var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions {
+                Title = "Save measurement history", SuggestedFileName = $"ispvu-{DateTime.Now:yyyy-MM-dd-HHmm}.csv",
+                DefaultExtension = "csv", FileTypeChoices = [new FilePickerFileType("CSV report") { Patterns = ["*.csv"] }]
+            });
+            if (file == null) return;
+            var bytes = await _agent.GetByteArrayAsync("/api/export.csv");
+            await using var stream = await file.OpenWriteAsync();
+            if (stream.CanSeek) stream.SetLength(0);
+            await stream.WriteAsync(bytes);
+            NextTestText.Text = $"Saved {file.Name}";
+        }
+        catch (Exception) { NextTestText.Text = "Report could not be saved. Check the monitor and destination."; }
+    }
+
+    private void Overview_Click(object? sender, RoutedEventArgs e) => DashboardScroll.ScrollToHome();
+    private void History_Click(object? sender, RoutedEventArgs e) => SampleCountText.BringIntoView();
+    private void Destinations_Click(object? sender, RoutedEventArgs e) => ProbeList.BringIntoView();
+    private void Range_Changed(object? sender, SelectionChangedEventArgs e)
+    {
+        if (IsLoaded && _agentOnline) ApplyHistory(_history);
+    }
+
+    private async void Settings_Click(object? sender, RoutedEventArgs e)
+    {
+        if (!_agentOnline) await RefreshAsync();
+        if (!_agentOnline) { NextTestText.Text = "Reconnect the monitor to change settings."; return; }
+        var dialog = new MonitorSettingsWindow(_settings);
+        var chosen = await dialog.ShowDialog<MeasurementSettings?>(this);
+        if (chosen == null) return;
+        try
+        {
+            using var response = await _agent.PutAsJsonAsync("/api/settings", chosen, _json);
+            response.EnsureSuccessStatusCode();
+            await RefreshAsync();
+        }
+        catch (HttpRequestException) { NextTestText.Text = "The monitor could not save your settings."; }
+        catch (TaskCanceledException) { NextTestText.Text = "Settings request timed out. Refresh to check the saved values."; }
     }
 
     private sealed record ProbeRow(string Initial, string Name, string Category, string Latency, string Status);

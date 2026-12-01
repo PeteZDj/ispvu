@@ -1,4 +1,4 @@
-param([string]$Rid='win-x64',[string]$Version='0.3.0',[string]$Vpk='vpk')
+param([string]$Rid='win-x64',[string]$Version='0.3.1',[string]$Vpk='vpk')
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $stage=Join-Path $root "artifacts/updates-$Rid-$Version"

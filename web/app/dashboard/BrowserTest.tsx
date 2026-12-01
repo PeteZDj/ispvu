@@ -30,11 +30,15 @@ export default function BrowserTest() {
   const [running, setRunning] = useState(false);
   const [error, setError] = useState("");
   const [liveValue, setLiveValue] = useState(0);
+  const [showAll, setShowAll] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
 
   useEffect(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem("ispvu-browser-history") || "[]") as TestResult[];
-      setHistory(saved.slice(0, 30));
+      const saved: unknown = JSON.parse(localStorage.getItem("ispvu-browser-history") || "[]");
+      if (Array.isArray(saved)) setHistory(saved.filter((r): r is TestResult =>
+        r && typeof r.id === "string" && Number.isFinite(Date.parse(r.at)) &&
+        [r.download,r.upload,r.latency,r.jitter].every(v=>typeof v === "number" && Number.isFinite(v) && v>=0)).slice(0,30));
     } catch { /* Keep an empty local history. */ }
   }, []);
 
@@ -55,9 +59,9 @@ export default function BrowserTest() {
       await response.arrayBuffer();
       samples.push(performance.now() - start);
     }
-    samples.sort((a,b) => a-b);
+    const sorted = [...samples].sort((a,b) => a-b);
     return {
-      latency: samples[Math.floor(samples.length / 2)],
+      latency: sorted[Math.floor(sorted.length / 2)],
       jitter: samples.slice(1).reduce((sum, value, i) => sum + Math.abs(value - samples[i]), 0) / (samples.length - 1),
     };
   }
@@ -106,7 +110,8 @@ export default function BrowserTest() {
       };
       const next = [result, ...history].slice(0, 30);
       setHistory(next);
-      localStorage.setItem("ispvu-browser-history", JSON.stringify(next));
+      try { localStorage.setItem("ispvu-browser-history", JSON.stringify(next)); }
+      catch { setError("Test finished. This browser could not save the history. You can still export it."); }
       setPhase("Test complete");
       setLiveValue(result.download);
     } catch (caught) {
@@ -118,10 +123,21 @@ export default function BrowserTest() {
   }
 
   function clearHistory() {
-    localStorage.removeItem("ispvu-browser-history");
+    try { localStorage.removeItem("ispvu-browser-history"); }
+    catch { setError("Browser storage is unavailable. History could not be cleared."); return; }
     setHistory([]);
+    setShowAll(false);
+    setConfirmClear(false);
     setLiveValue(0);
     setPhase("Ready to test");
+  }
+
+  function exportHistory() {
+    const rows = history.map(r => [new Date(r.at).toISOString(),r.download,r.upload,r.latency,r.jitter].join(","));
+    const csv = ["Time (UTC),Download (Mbps),Upload (Mbps),Latency (ms),Jitter (ms)",...rows].join("\n");
+    const url = URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+    const a=document.createElement("a"); a.href=url; a.download="ispvu-browser-history.csv"; a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
 
   return (
@@ -145,8 +161,9 @@ export default function BrowserTest() {
             <p className={`testNote ${error ? "errorMessage" : ""}`}>{error || "Browser scheduling is not reliable when a tab is closed or suspended. Install the desktop monitor for continuous evidence."}</p>
           </div>
           <aside className="historyPanel" id="history">
-            <div className="panelHead"><div><h2>Local history</h2><p>Stored only in this browser</p></div>{history.length > 0 && <button className="githubLink" onClick={clearHistory}>Clear</button>}</div>
-            {history.length === 0 ? <div className="emptyHistory"><History size={28} /><span>Your recent browser tests<br />will appear here.</span></div> : <div className="historyList">{history.slice(0,6).map(item => <div className="historyItem" key={item.id}><div><b>{new Date(item.at).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</b><span>{new Date(item.at).toLocaleTimeString()} · {item.latency.toFixed(0)} ms latency</span></div><strong>{item.download.toFixed(1)} Mbps<small>{item.upload.toFixed(1)} UP</small></strong></div>)}</div>}
+            <div className="panelHead"><div><h2>Local history</h2><p>Stored only in this browser</p></div>{history.length > 0 && <div className="historyTools"><button className="githubLink" onClick={exportHistory}>Export CSV</button><button className="githubLink" disabled={running} onClick={()=>confirmClear ? clearHistory() : setConfirmClear(true)}>{confirmClear ? "Confirm clear" : "Clear"}</button>{confirmClear && <button className="githubLink" onClick={()=>setConfirmClear(false)}>Cancel</button>}</div>}</div>
+            {history.length === 0 ? <div className="emptyHistory"><History size={28} /><span>Your recent browser tests<br />will appear here.</span></div> : <div className="historyList">{history.slice(0,showAll ? 30 : 6).map(item => <div className="historyItem" key={item.id}><div><b>{new Date(item.at).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</b><span>{new Date(item.at).toLocaleTimeString()} · {item.latency.toFixed(0)} ms latency</span></div><strong>{item.download.toFixed(1)} Mbps<small>{item.upload.toFixed(1)} UP</small></strong></div>)}</div>}
+            {history.length > 6 && <button className="githubLink" onClick={()=>setShowAll(!showAll)}>{showAll ? "Show recent six" : "Show all " + history.length + " tests"}</button>}
           </aside>
         </section>
         <div className="privacyStrip"><LockKeyhole size={19} /><div><b>Your browser-test history is private to this browser.</b><span>Clearing site data removes it. The desktop app uses a durable, tamper-evident local database.</span></div></div>

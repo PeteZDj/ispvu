@@ -263,3 +263,5 @@ footer { border-top: 1px solid #1a2a23; background: #08110e; padding: 55px max(2
 }
 
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; animation-duration: .01ms !important; } }
+
+.historyTools { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
