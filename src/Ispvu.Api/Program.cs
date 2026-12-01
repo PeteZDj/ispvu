@@ -97,6 +97,7 @@ app.MapGet("/api/v1/endpoints", () => Results.Ok(new[]
     new { name = "Amazon", category = "Reachability", capability = "availability and response time" }
 }));
 
+app.MapFallbackToFile("/dashboard", "dashboard/index.html");
 app.MapFallbackToFile("index.html");
 
 app.Run();
