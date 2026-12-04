@@ -12,6 +12,8 @@ The Android app measures download, upload, latency and jitter against the ISPvu 
 
 [Website](https://ispvu.afrosoftware.com) · [Installers and updates](https://github.com/PeteZDj/ispvu/releases/latest) · [Methodology](docs/MEASUREMENT-METHODOLOGY.md) · [IIS deployment](docs/DEPLOY-IIS.md)
 
+<img src="docs/screenshots/android-test.png" alt="ISPvu on Android showing download, upload, latency and jitter after a connection test" width="280">
+
 </div>
 
 ![ISPvu website](docs/screenshots/web-home.png)
