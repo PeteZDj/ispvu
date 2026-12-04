@@ -6,6 +6,10 @@
 
 Private, independent internet-performance monitoring for Windows, macOS, Linux and the web.
 
+[Download ISPvu for Android](https://afrosoftware.com/downloads/android/com.afrosoftware.ispvu/1/ISPvu-1.0.0.apk) · [AfroSoftware Android store](https://afrosoftware.com/downloads/android/AfroSoftware.apk)
+
+The Android app measures download, upload, latency and jitter against the ISPvu speed service. It keeps the most recent 20 results on your phone and can share a measurement. Build the [Android project](android) with JDK 17 and Android SDK 36 using `gradlew assembleRelease`.
+
 [Website](https://ispvu.afrosoftware.com) · [Installers and updates](https://github.com/PeteZDj/ispvu/releases/latest) · [Methodology](docs/MEASUREMENT-METHODOLOGY.md) · [IIS deployment](docs/DEPLOY-IIS.md)
 
 </div>
