@@ -124,3 +124,7 @@ This repository contains the first public MVP. The core monitor, desktop UI, tra
 ## License
 
 MIT © 2026 PeteZDj / Afrosoftware.
+
+## AfroSoftware Suite for Windows
+
+Install ISPvu or locate an existing Windows installation in [AfroSoftware Suite](https://github.com/PeteZDj/afrosoftware-suite). The installed ISPvu app checks its Windows release channel from the notification area.
